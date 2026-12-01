@@ -318,3 +318,46 @@ main {
   .row .firm, .row .status, .row .tags, .row .who, .row .next { grid-column: 1; grid-row: auto; }
   .row .tags { flex-direction: row; align-items: center; margin: 4px 0 2px; }
 }
+
+/* readability pass, 2026-12-01: larger small text, clickable things look clickable, a stronger dim behind panels */
+.num .what { font-size: 14px; color: var(--violet); text-decoration: underline dotted; text-underline-offset: 3px; }
+.row .firm { color: var(--violet); }
+.panel-head h2 { font-size: 16px; }
+.row .who, .row .next, .held, .week-head .when, .axis, .panel-head .aside,
+.drawer .rule, .dlist .detail, .drawer .why, .drawer .foot, .drawer .group, .drawer dl.facts dt { font-size: 14px; }
+.drawer .rule { color: var(--ink-700); }
+.limits { display: block; margin-top: 4px; font-size: 14px; color: var(--muted); }
+.tag.note { background: #ECEEF3; color: #2F3757; }
+.tag.over { color: #9A3410; }
+.scrim { background: rgba(12, 19, 48, 0.35); }
+.top .sample { font-size: 13px; text-transform: none; letter-spacing: 0; color: var(--ink-700); }
+.bar .count { font-size: 12px; font-weight: 500; color: var(--muted); }
+.bar.last .count { font-size: 13px; font-weight: 700; color: var(--ember-600); }
+.bar.zero .fill { min-height: 0; height: 0 !important; }
+.axis .axis-last { color: var(--ember-600); }
+.push .tested { margin: 0; padding-top: 12px; font-size: 14px; color: var(--ink-700); }
+@media (max-width: 900px) {
+  .review { order: -1; }
+  .drawer-head h2 { font-size: 26px; }
+}
+
+/* readability pass, round 2: the first screen fits 1360x765 again, rows stay together, nothing scrolls sideways */
+.top { position: sticky; top: 0; z-index: 5; }
+.drawer .why { display: grid; grid-template-columns: auto 1fr; gap: 6px; align-items: start; }
+#card-detail { text-wrap: pretty; }
+.row button { grid-template-rows: auto auto 1fr; }
+.row .tags { grid-row: 1 / span 3; }
+.dlist.opens li button { grid-template-rows: auto auto auto 1fr; }
+.dlist.opens .right { grid-row: 1 / span 4; }
+@media (min-width: 901px) {
+  .push .more { display: inline-block; margin-right: 14px; }
+  .push .tested { display: inline; padding-top: 0; }
+  .counts dl { line-height: 1.35; }
+  .counts .def { margin-bottom: 5px; }
+  .counts { padding-top: 14px; padding-bottom: 14px; }
+  main { row-gap: 12px; padding-top: 12px; }
+}
+@media (max-width: 900px) {
+  .row .tags { grid-row: auto; flex-wrap: wrap; }
+}
+.scrim, .drawer { z-index: 6; }

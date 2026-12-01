@@ -25,12 +25,25 @@
     return n;
   }
 
-  function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
+  function plural(n, one, many) { return n + "\u00a0" + (n === 1 ? one : many); }
+  // a pushed-out close date reads as a move, not a window: "Close date Nov 30 to Dec 11" shows as "Close moved Nov 30 -> Dec 11"
+  function statusText(s) {
+    var m = /^Close date (.+) to (.+)$/.exec(s || "");
+    var t = m ? "Close moved " + m[1].replace(/ /g, "\u00a0") + "\u00a0\u2192\u00a0" + m[2].replace(/ /g, "\u00a0") : s;
+    return String(t == null ? "" : t).replace(/(\d+) (days?)\b/g, "$1\u00a0$2");
+  }
+  // two locked rule lines read ambiguously; shown with the same meaning in a clearer order
+  function ruleText(s) {
+    var m = /^Open deals from (.+) to (.+) on (.+)\.$/.exec(s || "");
+    if (m) return "Open on " + m[3] + ", from " + m[1] + " to " + m[2] + ".";
+    return s === "Open at Qualified or later last week, and in a later open stage now." ? "Open at Qualified or later last week; now in a later open stage." : s;
+  }
+  function limitsText() { return String(W.limits_text || "").replace(/ \u00b7 /g, "\u00a0\u00b7 "); }
 
   // tags from the notes check are moss green, so they never look like the rules' tags
   var NOTE = { "STEP DONE": 1, "NOT A STEP": 1, "CHECK STAGE": 1 };
-  // up to two tags on a row: the rule tags first, then the AI's tag if there is room (every tag is in the drawer)
-  function rowTags(r) { return r.push_tags.concat(r.note_tags || []).slice(0, 2); }
+  // every tag on the row, the rule tags first, so a row and its panel list the same reasons
+  function rowTags(r) { return r.push_tags.concat(r.note_tags || []); }
   function tagEl(t) { return el("span", { cls: "tag" + (t === "OVER LIMIT" ? " over" : NOTE[t] ? " note" : ""), text: t }); }
 
   // ------------------------------------------------------------ drawer
@@ -75,8 +88,8 @@
   function recountLine(key) {
     var r = W.recount && W.recount[key];
     if (!r) return null;
-    return el("p", { cls: "foot", text: r.same ? "A separately written recount also got " + r.theirs + "." :
-      "A separately written recount got " + r.theirs + "." });
+    return el("p", { cls: "foot", text: r.same ? "An independent recount also got " + r.theirs + "." :
+      "An independent recount got " + r.theirs + "." });
   }
 
   // one deal per row, two lines: firm and city with the right-hand fact; then the owner and the detail
@@ -107,7 +120,7 @@
       lost: function (r) { return ["Lost " + r.date, r.why]; },
       open: function (r) { return [r.stage]; }
     }[n.key];
-    var body = [el("p", { cls: "rule", text: "Rule: " + n.rule })];
+    var body = [el("p", { cls: "rule", text: "Rule: " + ruleText(n.rule) })];
     body.push(dealList(n.rows, amount, detail) || el("p", { cls: "empty", text: n.empty }));
     if (n.key === "lost" && n.before_qualified) {
       body.push(el("p", { cls: "foot", text: plural(n.before_qualified, "deal was", "deals were") + " lost before Qualified; not counted here." }));
@@ -128,7 +141,8 @@
       g.rows.push(r);
     });
     groups.forEach(function (g) {
-      body.push(el("p", { cls: "group" }, [g.reason, el("span", { cls: "who", text: " · " + g.fixes + " to fix" })]));
+      var reason = g.reason === "Dated after the export" ? "Dated after " + W.week.export_day : g.reason;
+      body.push(el("p", { cls: "group" }, [reason, el("span", { cls: "who", text: " · " + g.fixes + " to fix" })]));
       body.push(dealList(g.rows, amount, function (r) { return [r.stage]; }));
     });
     if (h.value_text) body.push(el("p", { cls: "foot", text: "Their amounts add up to " + h.value_text + " a year, across open, won and lost deals." }));
@@ -141,10 +155,10 @@
       el("dt", { text: "Owner" }), el("dd", { text: r.owner }),
       el("dt", { text: "Stage" }), el("dd", { text: r.stage + " · " + plural(r.days_in_stage, "day", "days") }),
       el("dt", { text: "Last contact" }), el("dd", { text: r.contact.replace(/^last contact /, "").replace(/^no contact logged$/, "none logged") }),
-      el("dt", { text: "Close date" }), el("dd", { text: r.close_date }),
+      el("dt", { text: "Close date" }), el("dd", { text: r.last_close_date && r.last_close_date !== r.close_date ? r.close_date + " (moved from " + r.last_close_date + ")" : r.close_date }),
       el("dt", { text: "Amount" }), el("dd", { text: r.amount_text + " a year" }),
       el("dt", { text: "Next" }), el("dd", { text: (r.next || "").replace(/^Next: (.)/, function (m, c) { return c.toUpperCase(); }) +
-        ({ deal: " (the rep's own)", notes: " (suggested from the notes)", stage: " (suggested for the stage)" }[r.next_source] || "") })
+        ({ deal: " (the rep's own)", notes: " (drawn from the notes)", stage: " (standard for this stage)" }[r.next_source] || "") })
     ]);
     var why = [];
     r.push_tags.forEach(function (t) { why.push(el("p", { cls: "why" }, [tagEl(t), " " + r.tag_text[t]])); });
@@ -153,9 +167,9 @@
   }
 
   function allPushDrawer() {
-    var list = dealList(W.push, function (r) { return rowTags(r).map(tagEl); }, function (r) { return [r.status]; }, function (r) { return r.next; },
+    var list = dealList(W.push, function (r) { return rowTags(r).map(tagEl); }, function (r) { return [statusText(r.status)]; }, function (r) { return r.next; },
       function (r) { pushDrawer(r); });
-    var lim = el("p", { cls: "foot", text: "Stage limits: " + W.limits_text + "." });
+    var lim = el("p", { cls: "foot", text: "Stage limits: " + limitsText() + "." });
     openDrawer("Needs a push · " + W.push.length, [el("p", { cls: "rule", text: W.push_rule }), list, lim], "Monday review");
   }
 
@@ -171,9 +185,9 @@
   function copyText() {
     var lines = ["Needs a push (" + W.push.length + "), as of " + W.week.export_day];
     W.push.forEach(function (r) {
-      var close = r.last_close_date && r.last_close_date !== r.close_date ? r.last_close_date + " to " + r.close_date : r.close_date;
-      lines.push("- " + r.firm + " (" + r.city + "), " + r.owner + ": " + r.stage + ", " + plural(r.days_in_stage, "day", "days") +
-        " [" + r.push_tags.join(", ") + "]. " + r.amount_text + " a year, close date " + close + ". " + r.next + ".");
+      var close = r.last_close_date && r.last_close_date !== r.close_date ? "close moved " + r.last_close_date + " \u2192 " + r.close_date : "close date " + r.close_date;
+      lines.push("- " + r.firm + " (" + r.city + "), " + r.owner + ": " + r.stage + ", " + plural(r.days_in_stage, "day", "days").replace("\u00a0", " ") +
+        " [" + r.push_tags.join(", ") + "]. " + r.amount_text + " a year, " + close + ". " + r.next + ".");
     });
     return lines.join("\n");
   }
@@ -204,12 +218,13 @@
     var defs = document.getElementById("defs");
     W.definitions.forEach(function (d, i) {
       var dd = el("dd", { text: " " + d.text });
+      if (/^stage limit/i.test(d.term) && W.limits_text) dd.appendChild(el("span", { cls: "limits", text: "Limits: " + limitsText() + "." }));
       defs.appendChild(el("div", { cls: "def" }, [el("dt", { text: d.term }), dd]));
     });
 
     document.getElementById("card-line").textContent = W.card.line;
     var detail = document.getElementById("card-detail");
-    if (W.card.detail) detail.textContent = W.card.detail; else detail.hidden = true;
+    if (W.card.detail) detail.textContent = W.card.detail.replace(/ (\S+)$/, "\u00a0$1"); else detail.hidden = true;
     var copyBtn = document.getElementById("copy");
     copyBtn.addEventListener("click", copy);
     copyBtn.style.minWidth = copyBtn.getBoundingClientRect().width + "px";
@@ -236,7 +251,7 @@
     W.push.slice(0, ROWS_SHOWN).forEach(function (r) {
       var b = el("button", { type: "button" }, [
         el("span", { cls: "firm" }, [r.firm, el("span", { cls: "city", text: " · " + r.city })]),
-        el("span", { cls: "status", text: r.status }),
+        el("span", { cls: "status", text: statusText(r.status) }),
         el("span", { cls: "tags" }, rowTags(r).map(tagEl)),
         el("span", { cls: "who", text: r.owner + " · " + r.contact }),
         el("span", { cls: "next", text: r.next })
@@ -256,8 +271,8 @@
     W.chart.forEach(function (b) {
       var fill = el("span", { cls: "fill" });
       fill.style.height = Math.round((b.count / top) * 100) + "%";
-      var bar = el("button", { cls: "bar" + (b.last ? " last" : ""), type: "button", "aria-label": "Week of " + b.week + ": " + b.count },
-        [b.last ? el("span", { cls: "count", text: String(b.count) }) : null, fill]);
+      var bar = el("button", { cls: "bar" + (b.last ? " last" : "") + (b.count ? "" : " zero"), type: "button", "aria-label": "Week of " + b.week + ": " + b.count },
+        [el("span", { cls: "count", text: String(b.count) }), fill]);
       bar.addEventListener("click", function () { opener = bar; barDrawer(b); });
       bars.appendChild(bar);
     });
@@ -266,7 +281,7 @@
     var tested = document.getElementById("tested");
     if (W.test_sentence) {
       tested.hidden = false;
-      tested.appendChild(document.createTextNode(W.test_sentence + " "));
+      tested.appendChild(document.createTextNode(W.test_sentence.replace(/^The list, on a sample it hadn't seen, matched/, "On unseen deals, the push list matched") + " "));
       tested.appendChild(el("a", { href: W.tested_link, text: "How it was tested" }));
     }
     page.setAttribute("aria-busy", "false");
