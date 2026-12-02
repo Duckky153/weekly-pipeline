@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var ROWS_SHOWN = 4;
+  var ROWS_SHOWN = 5;
   var page = document.getElementById("page");
   var root = document.getElementById("drawer-root");
   var live = document.getElementById("live");
@@ -167,7 +167,7 @@
   }
 
   function allPushDrawer() {
-    var list = dealList(W.push, function (r) { return rowTags(r).map(tagEl); }, function (r) { return [statusText(r.status)]; }, function (r) { return r.next; },
+    var list = dealList(W.push, function (r) { return rowTags(r).slice(0, 1).map(tagEl); }, function (r) { return [statusText(r.status)]; }, function (r) { return r.next; },
       function (r) { pushDrawer(r); });
     var lim = el("p", { cls: "foot", text: "Stage limits: " + limitsText() + "." });
     openDrawer("Needs a push · " + W.push.length, [el("p", { cls: "rule", text: W.push_rule }), list, lim], "Monday review");
@@ -224,7 +224,7 @@
 
     document.getElementById("card-line").textContent = W.card.line;
     var detail = document.getElementById("card-detail");
-    if (W.card.detail) detail.textContent = W.card.detail.replace(/ (\S+)$/, "\u00a0$1"); else detail.hidden = true;
+    if (W.card.detail) detail.textContent = W.card.detail.replace(/\. ([A-Z])(\w*) /, function (m, c, rest) { return "; " + c.toLowerCase() + rest + " "; }).replace(/ (\S+)$/, "\u00a0$1"); else detail.hidden = true;
     var copyBtn = document.getElementById("copy");
     copyBtn.addEventListener("click", copy);
     copyBtn.style.minWidth = copyBtn.getBoundingClientRect().width + "px";
@@ -252,7 +252,7 @@
       var b = el("button", { type: "button" }, [
         el("span", { cls: "firm" }, [r.firm, el("span", { cls: "city", text: " · " + r.city })]),
         el("span", { cls: "status", text: statusText(r.status) }),
-        el("span", { cls: "tags" }, rowTags(r).map(tagEl)),
+        el("span", { cls: "tags" }, rowTags(r).slice(0, 1).map(tagEl)),
         el("span", { cls: "who", text: r.owner + " · " + r.contact }),
         el("span", { cls: "next", text: r.next })
       ]);
@@ -281,7 +281,8 @@
     var tested = document.getElementById("tested");
     if (W.test_sentence) {
       tested.hidden = false;
-      tested.appendChild(document.createTextNode(W.test_sentence.replace(/^The list, on a sample it hadn't seen, matched/, "On unseen deals, the push list matched") + " "));
+      tested.appendChild(document.createTextNode(W.test_sentence.replace(/^The list, on a sample it hadn't seen, matched its answer key: (\d+ of \d+), none wrong\.$/, "Tested on deals it hadn't seen: $1 matched the answer key, none wrong.") + " "));
+      tested.appendChild(el("br"));
       tested.appendChild(el("a", { href: W.tested_link, text: "How it was tested" }));
     }
     page.setAttribute("aria-busy", "false");

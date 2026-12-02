@@ -361,3 +361,59 @@ main {
   .row .tags { grid-row: auto; flex-wrap: wrap; }
 }
 .scrim, .drawer { z-index: 6; }
+
+/* less crowded, 2026-12-02: one column; the headline and the push list fill the first screen; 96px between sections */
+body { font-size: 16px; }
+.label { font-size: 13px; }
+main { display: block; max-width: 920px; padding-top: 40px; padding-bottom: 96px; }
+main > section { margin: 0; }
+.review { padding: 28px 32px; }
+.review .detail { font-size: 17px; line-height: 1.5; margin-top: 8px; max-width: 34em; }
+.copy { font-size: 15px; padding: 10px 16px; }
+.push { margin-top: 32px; padding: 20px 28px 18px; }
+.panel-head h2 { font-size: 17px; }
+.row button { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; grid-template-rows: auto auto; row-gap: 3px; padding: 14px 0; }
+.row .tags { grid-row: 1 / span 2; flex-direction: row; }
+.row .firm, .row .status { font-size: 16px; }
+.row .who, .row .next { font-size: 15px; }
+.tag { font-size: 14px; letter-spacing: 0.01em; text-transform: lowercase; padding: 3px 10px; }
+.tag::first-letter { text-transform: uppercase; }
+.push .more { display: inline-block; margin: 14px 16px 0 0; font-size: 15px; }
+.push .tested { display: inline; padding: 0; font-size: 15px; }
+.week, .chart, .counts { margin-top: 96px; }
+.week { padding: 0; }
+.week-head .when, .num .what, .held { font-size: 15px; }
+.held { display: block; margin-top: 14px; }
+.chart .panel-head .aside, .axis { font-size: 15px; }
+.counts { padding: 28px 32px; font-size: 16px; }
+.counts dl { line-height: 1.6; max-width: 40em; }
+.counts .def { margin-bottom: 12px; }
+.limits { font-size: 15px; }
+@media (max-width: 900px) {
+  main { padding-top: 24px; }
+  .review { padding: 22px 20px; }
+  .push { margin-top: 24px; padding: 16px 18px 14px; }
+  .row button { grid-template-columns: minmax(0, 1fr); }
+  .row .tags { grid-row: auto; }
+  .week, .chart, .counts { margin-top: 64px; }
+  .counts { padding: 22px 20px; }
+}
+.week, .chart, .counts { margin-top: 128px; }
+.badge { font-size: 14px; min-width: 26px; height: 26px; }
+@media (max-width: 900px) { .week, .chart, .counts { margin-top: 64px; } }
+@media (min-width: 901px) { .row button { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 124px; } .row .tags { justify-content: flex-end; } }
+@media (max-width: 900px) {
+  .row button { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; }
+  .row .firm { grid-column: 1; grid-row: 1; }
+  .row .tags { grid-column: 2; grid-row: 1; margin: 0; align-self: center; }
+  .row .status, .row .who, .row .next { grid-column: 1 / span 2; grid-row: auto; }
+}
+.push { margin-top: 56px; }
+.push .tested { display: block; margin: 12px 0 2px; max-width: 58ch; font-size: 15px; line-height: 1.5; color: var(--ink-700); }
+.push .more { display: block; margin: 14px 0 0; }
+@media (max-width: 900px) { .push { margin-top: 48px; } }
+.top .sample, .top a { font-size: 15px; }
+.push .tested { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.review { padding-top: 24px; padding-bottom: 24px; }
+.push .tested { max-width: none; }
+.push .tested { max-width: none; }
