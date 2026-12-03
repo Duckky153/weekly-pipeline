@@ -98,7 +98,7 @@ AI wrote the plan, the code and the samples from written rules, and AI reviewers
 
 ## What I'd change next
 
-- **Put deals past their close date on the list,** first, instead of only leaving them out of the numbers: they are often the stalest live deals.
+- **Put deals past their close date on the push list,** not only leave them out of the numbers: a passed close date means the deal's plan is out of date, even when the rep is still in touch (Firm 6602 was contacted five days before the export and has its next activity booked for Dec 1).
 - **Add last week to this week:** last week's open value, plus new qualified, minus won and lost, plus amount and stage changes, equal to this week's, each part clickable, with the change shown under each number. It needs its own definition and its own recount first.
 - **Two amounts:** the pilot's price at Won, and the yearly value once the firm converts.
 - **Make Qualified checkable:** add the four Qualified checks as deal fields and flag a Qualified deal missing any of them. Today the stage is trusted as the rep set it.
