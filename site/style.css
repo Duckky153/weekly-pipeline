@@ -417,3 +417,4 @@ main > section { margin: 0; }
 .review { padding-top: 24px; padding-bottom: 24px; }
 .push .tested { max-width: none; }
 .push .tested { max-width: none; }
+.drawer .why, .drawer .why span { text-wrap: pretty; }

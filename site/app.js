@@ -38,6 +38,7 @@
     if (m) return "Open on " + m[3] + ", from " + m[1] + " to " + m[2] + ".";
     return s === "Open at Qualified or later last week, and in a later open stage now." ? "Open at Qualified or later last week; now in a later open stage." : s;
   }
+  function rowStatus(r) { return statusText(r.status) + (r.push_tags.indexOf("OVER LIMIT") >= 0 && r.limit ? " (limit\u00a0" + r.limit + ")" : ""); }
   function limitsText() { return String(W.limits_text || "").replace(/ \u00b7 /g, "\u00a0\u00b7 "); }
 
   // tags from the notes check are moss green, so they never look like the rules' tags
@@ -141,9 +142,9 @@
       g.rows.push(r);
     });
     groups.forEach(function (g) {
-      var reason = g.reason === "Dated after the export" ? "Dated after " + W.week.export_day : g.reason;
+      var reason = g.reason === "Dated after the export" && HD.export ? "Dated after " + HD.export : g.reason;
       body.push(el("p", { cls: "group" }, [reason, el("span", { cls: "who", text: " · " + g.fixes + " to fix" })]));
-      body.push(dealList(g.rows, amount, function (r) { return [r.stage]; }));
+      body.push(dealList(g.rows, amount, function (r) { return [r.stage].concat(HD.deals[r.id] ? [HD.deals[r.id]] : []); }));
     });
     if (h.value_text) body.push(el("p", { cls: "foot", text: "Their amounts add up to " + h.value_text + " a year, across open, won and lost deals." }));
     body.push(recountLine("held_out"));
@@ -167,7 +168,7 @@
   }
 
   function allPushDrawer() {
-    var list = dealList(W.push, function (r) { return rowTags(r).slice(0, 1).map(tagEl); }, function (r) { return [statusText(r.status)]; }, function (r) { return r.next; },
+    var list = dealList(W.push, function (r) { return rowTags(r).slice(0, 1).map(tagEl); }, function (r) { return [rowStatus(r)]; }, function (r) { return r.next; },
       function (r) { pushDrawer(r); });
     var lim = el("p", { cls: "foot", text: "Stage limits: " + limitsText() + "." });
     openDrawer("Needs a push · " + W.push.length, [el("p", { cls: "rule", text: W.push_rule }), list, lim], "Monday review");
@@ -251,7 +252,7 @@
     W.push.slice(0, ROWS_SHOWN).forEach(function (r) {
       var b = el("button", { type: "button" }, [
         el("span", { cls: "firm" }, [r.firm, el("span", { cls: "city", text: " · " + r.city })]),
-        el("span", { cls: "status", text: statusText(r.status) }),
+        el("span", { cls: "status", text: rowStatus(r) }),
         el("span", { cls: "tags" }, rowTags(r).slice(0, 1).map(tagEl)),
         el("span", { cls: "who", text: r.owner + " · " + r.contact }),
         el("span", { cls: "next", text: r.next })
@@ -281,13 +282,15 @@
     var tested = document.getElementById("tested");
     if (W.test_sentence) {
       tested.hidden = false;
-      tested.appendChild(document.createTextNode(W.test_sentence.replace(/^The list, on a sample it hadn't seen, matched its answer key: (\d+ of \d+), none wrong\.$/, "Tested on deals it hadn't seen: $1 matched the answer key, none wrong.") + " "));
+      tested.appendChild(document.createTextNode(W.test_sentence.replace(/^The list, on a sample it hadn't seen, matched its answer key: (\d+) of \1, none wrong\.$/, "Built on other deals, it found all $1 here that need a push, and no others.") + " "));
       tested.appendChild(el("br"));
       tested.appendChild(el("a", { href: W.tested_link, text: "How it was tested" }));
     }
     page.setAttribute("aria-busy", "false");
   }
 
+  var HD = { deals: {} };
+  fetch("data/held_detail.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d) HD = d; }).catch(function () {});
   fetch("data/week.json", { cache: "no-cache" })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (w) { W = w; render(); })

@@ -1,8 +1,8 @@
 # Weekly Pipeline
 
-A weekly pipeline page on made-up deals. It says what counts first, then shows last week in five numbers, and every number opens to its deals. It also lists the deals that have sat too long, with the owner and the next step.
+A weekly pipeline page on made-up deals. It opens on the deals that need a push this week, each with its owner and next step, then shows last week in five numbers, each opening to its deals, and ends with what each word means.
 
-Finch's Revenue Operations posting asks for "Build a reliable weekly view of pipeline across Finch, with clear definitions and numbers the team can trust." This is a first version of that. Every firm, person, deal and amount here is made up.
+Every firm, person, deal and amount here is made up.
 
 On a sample it had not seen, the list named all 10 deals its answer key says need a push, each for the keyed reason, and none it says should not. A separately written recount matched every number.
 
@@ -24,12 +24,13 @@ More: `python3 pipeline.py recount sample/scored` (the engine against the recoun
 
 It reads a sample export: two weeks of deals, the firms, the team list and the notes, and writes a static page. Run as shown, it connects to nothing and sends nothing; only the notes check, given an API key, sends notes to an AI service.
 
-- **What counts** comes first: what makes a deal qualified, when a stage starts, what an amount means, what the week is, and how long a deal may sit in each stage. The full rules, every edge case included, are in `DEFINITIONS.md`.
+- **The Monday review** comes first: how many deals need a push, their yearly value, and a button that copies the list.
 - **Last week** in five numbers: new qualified, moved forward, won, lost and open. Each opens to the deals behind it.
-- **Not counted.** A deal whose data can't be counted (no owner, no amount, a close date already passed, a skipped stage, the same firm twice, a stage gone backwards, and nine more rules) is left out of every number and off the list, with its reason and who fixes it. `DEFINITIONS.md` calls these held out.
-- **Needs a push.** An open qualified deal goes on the list when it is over its stage's limit, its close date moved out 7 or more days since last week, nobody has contacted the firm in over 14 days, or nothing is booked next. Each row has the firm, the owner, the last contact, a status line, the next step and up to two tags, the rules' first (every tag is in its drawer). Deals meeting the most rules come first.
+- **Not counted.** A deal whose data can't be counted (no owner, no amount, a close date already passed, a skipped stage, the same firm twice, a stage gone backwards, and nine more rules) is left out of every number and off the list, with its reason and who fixes it; a passed close date or a date after the export shows the date itself (`held_detail.py`). `DEFINITIONS.md` calls these held out.
+- **Needs a push.** An open qualified deal goes on the list when it is over its stage's limit, its close date moved out 7 or more days since last week, nobody has contacted the firm in over 14 days, or nothing is booked next. Each row has the firm, the owner, the last contact, a status line (with the stage's limit when the deal is over it), the next step and one tag, the rules' first; every tag and its reason is in the deal's panel. The first screen shows five rows, and "See all" opens the rest. Deals meeting the most rules come first.
 - **The next step** is the deal's own when the notes show it's a real action not yet done; otherwise code picks fixed wording by what the deal waits on, or by its tag and stage.
 - **Copy for the sales meeting** copies the list as plain text, with tags, amounts and close dates.
+- **Definitions** close the page: what makes a deal qualified, when a stage starts, what an amount means, what the week is, and how long a deal may sit in each stage. The full rules, every edge case included, are in `DEFINITIONS.md`.
 
 **The stages** are a proposal for a company that sells pilots of an operations service to personal injury firms, each mapped to one of HubSpot's default deal stages, which HubSpot lets you rename ([Set up and manage object pipelines](https://knowledge.hubspot.com/object-settings/set-up-and-customize-pipelines), last updated November 24, 2026):
 
@@ -86,8 +87,8 @@ It never changes a number: a test runs every count with the AI's answers flipped
 | The 15 written by the other company's model: found, wrong flags | 6 of 8, 2 | 7 of 8, 0 |
 
 - **On these notes, keyword rules did as well; the AI adds nothing here.** The keyword rules (`baseline.py`) were written by an AI helper from the labeling rules without seeing any deal, and given the same two practice rounds from counts alone.
-- **Two bars missed:** "waiting on" answered for 24 of 57 deals (bar 2 in 3), where the next step then falls back to the tag's wording; and 5 of 88 answers changed on the repeat read (bar 1 in 20).
-- **The two wrong flags.** Firm 4293, Next step "Prepare Dec 10 check-in", note "Vida asked me to come back after Dec 10. I set a Dec 1 task to prepare that check-in.": tagged NOT A STEP, though it is a real step. Firm 2488, Next step "Pilot scope sent", note "I sent Colette a pilot scope...": tagged STEP DONE; the key says NOT A STEP, since the field holds a status. The four misses are in `runs/scored.json`; one shows on the page: Firm 7449's next step still says to send the revised order form, which its latest note says was already sent.
+- **Two bars missed:** "waiting on" answered for 24 of 57 deals (bar 2 in 3), where the next step then falls back to the tag's or the stage's wording; and 5 of 88 answers changed on the repeat read (bar 1 in 20).
+- **The two wrong flags.** Firm 4293, Next step "Prepare Dec 10 check-in", note "Vida asked me to come back after Dec 10. I set a Dec 1 task to prepare that check-in.": tagged NOT A STEP, though it is a real step. Firm 2488, Next step "Pilot scope sent", note "I sent Colette a pilot scope...": tagged STEP DONE; the key says NOT A STEP, since the field holds a status. The four misses are in `runs/scored.json`; one shows on the page: Firm 7449's next step still says to send the revised order form, which its latest note says was already sent. The first row shows a "waiting on" gap (the 24 of 57 bar): for Firm 2347 the AI didn't say what the deal waits on, though its latest note says "She has gone quiet", so its next step falls back to the stage's "send the pilot scope"; the keyword rules read the same note as quiet, which gives "call, then one short email".
 - **Not scored:** the other company's model was also asked for its own 40-deal sample. In 31 of its 40 rows each row has one more cell than the header, so the dates after it sit a column off; a second attempt, asked to count its cells, still had 5 rows off and is not in the repo. Repairing it would mean guessing what was meant. The first attempt is in `sample/other/`.
 - **Cost:** $0.028 for every AI read in the build (542 requests), under a $0.50 cap checked before each one.
 

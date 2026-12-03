@@ -4,8 +4,8 @@ Each choice and why.
 
 ## What the page is for
 
-- **Definitions first.** The posting asks for a weekly view with clear definitions and numbers the team can trust, so the definitions sit top left, every number opens to its deals, and a separately written script recounts every number.
-- **A push list as the headline, not more charts.** The posting also asks for finding where the funnel is weak and helping reps close. A list of named deals with an owner and a next step is something a sales meeting can act on; a second chart is not.
+- **Definitions on the page.** A weekly number is trusted when it says how it was counted, so the definitions are on the page, every number opens to its deals, and a separately written script recounts every number. (They sat top left at first; since the less crowded pass of 2026-12-02 they close the page, below the numbers.)
+- **A push list as the headline, not more charts.** A list of named deals with an owner and a next step is something a sales meeting can act on; a second chart is not.
 - **Not counted, not hidden.** A deal with bad data leaves every number with its reason and who fixes it, so a number never quietly includes a deal it shouldn't. Counted plus not counted always equals the export (a test).
 
 ## The rules
